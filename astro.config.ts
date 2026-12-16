@@ -46,7 +46,13 @@ export default defineConfig({
       },
     }),
   ],
+  // Astro 7 defaults to "jsx", which drops whitespace between inline elements.
+  compressHTML: true,
   vite: {
+    // Vite 8 targets esnext by default and would strip prefixes such as -webkit-backdrop-filter.
+    build: {
+      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"],
+    },
     plugins: [tailwindcss()],
   },
 });
