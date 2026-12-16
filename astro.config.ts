@@ -1,10 +1,31 @@
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
 import { DEFAULT_LOCALE, LOCALES } from "./src/lib/i18n";
 
 const sitemapLocales = Object.fromEntries(LOCALES.map((l) => [l, l]));
+
+const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1"];
+
+// Refuse to start when the server would be reachable from other devices.
+// The --host CLI flag is already merged into config.server.host here.
+function forbidNetworkHost(): AstroIntegration {
+  return {
+    name: "forbid-network-host",
+    hooks: {
+      "astro:config:setup": ({ config }) => {
+        const { host } = config.server;
+        if (host && !LOOPBACK_HOSTS.includes(String(host))) {
+          throw new Error(
+            `Network access is disabled for this project (host: ${host}). Remove --host / server.host.`,
+          );
+        }
+      },
+    },
+  };
+}
 
 export default defineConfig({
   site: "https://ruoshin.wang",
@@ -16,6 +37,7 @@ export default defineConfig({
     },
   },
   integrations: [
+    forbidNetworkHost(),
     react(),
     sitemap({
       i18n: {
