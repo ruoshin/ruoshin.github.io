@@ -53,3 +53,5 @@ export const skillGroups: SkillGroup[] = [
     items: ["Claude Code", "Claude design"],
   },
 ];
+
+export const skillCount = skillGroups.reduce((n, group) => n + group.items.length, 0);

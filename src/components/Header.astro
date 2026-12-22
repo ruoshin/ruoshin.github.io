@@ -1,5 +1,4 @@
 ---
-import ThemeToggle from "./ThemeToggle.astro";
 import LanguageToggle from "./LanguageToggle.astro";
 import { profile } from "@/data/profile";
 import { getLocale, localePath } from "@/lib/i18n";
@@ -8,21 +7,18 @@ const locale = getLocale(Astro.currentLocale);
 const home = localePath(locale);
 ---
 
-<header
-  class="sticky top-0 z-30 backdrop-blur-md bg-[var(--color-bg)]/80 border-b border-[var(--color-border)]"
->
+<header class="sticky top-3 z-30 px-3 md:px-6 h-16" data-site-header>
   <div
-    class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between gap-6"
+    class="slab max-w-5xl mx-auto px-5 h-14 !rounded-full flex items-center justify-between gap-6"
   >
     <a
       href={`${home}#top`}
-      class="font-mono text-sm tracking-tight hover:text-[var(--color-accent)] transition-colors"
+      class="font-display text-lg hover:text-[var(--color-accent)] transition-colors"
     >
       {profile.name.toLowerCase().replace(" ", ".")}
     </a>
     <div class="flex items-center gap-2">
       <LanguageToggle />
-      <ThemeToggle />
     </div>
   </div>
 </header>

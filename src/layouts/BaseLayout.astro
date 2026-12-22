@@ -45,34 +45,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Chiron+GoRound+TC:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
     />
 
     <ClientRouter />
 
     <script is:inline>
-      // ClientRouter wipes <html> attributes on locale switch — re-apply theme + skills-poured here.
+      // ClientRouter wipes <html> attributes on locale switch — re-apply skills-poured here.
       (function () {
         function applyPrePaintState() {
           try {
-            const saved = localStorage.getItem("theme");
-            const prefersDark = window.matchMedia(
-              "(prefers-color-scheme: dark)",
-            ).matches;
-            const theme = saved ?? (prefersDark ? "dark" : "light");
-            document.documentElement.classList.toggle(
-              "dark",
-              theme === "dark",
-            );
-
-            const emptied =
-              localStorage.getItem("skills-bag-emptied") === "1";
-            const isMobile = window.matchMedia(
-              "(max-width: 767px)",
-            ).matches;
             document.documentElement.toggleAttribute(
               "data-skills-poured",
-              emptied || isMobile,
+              localStorage.getItem("skills-bag-emptied") === "1",
             );
           } catch (_e) {}
         }
@@ -88,31 +73,5 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
   <body class="min-h-screen flex flex-col">
     <slot />
 
-    <script>
-      // Scroll-reveal: observe `.reveal` elements and set data-revealed when visible.
-      // Re-runs on every Astro page navigation via the astro:page-load event.
-      function setupReveal() {
-        const targets = document.querySelectorAll<HTMLElement>(
-          ".reveal:not([data-revealed])",
-        );
-        if (targets.length === 0) return;
-
-        const observer = new IntersectionObserver(
-          (entries, obs) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.setAttribute("data-revealed", "");
-                obs.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
-        );
-
-        targets.forEach((el) => observer.observe(el));
-      }
-
-      document.addEventListener("astro:page-load", setupReveal);
-    </script>
   </body>
 </html>

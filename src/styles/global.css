@@ -1,78 +1,63 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Noto Sans TC",
-    "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --font-serif: "Fraunces", "Noto Serif TC", "Source Han Serif TC", "Songti TC",
-    "STSong", serif;
+  /* Latin falls to Inter / Fredoka; Chinese falls through to the rounded
+     Chiron GoRound TC in both stacks. */
+  --font-sans: "Inter", "Chiron GoRound TC", ui-rounded, "PingFang TC",
+    "Microsoft JhengHei", sans-serif;
+  --font-display: "Fredoka", "Chiron GoRound TC", "PingFang TC",
+    "Microsoft JhengHei", ui-rounded, sans-serif;
   --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
 
   /* Sidebar offset = left:8px + width:220px + gutter:~44px (xl+ only) */
-  --spacing-sidebar: 17rem;
 
-  /* Parchment background, sumi-ink text, cinnabar accent, tea-green secondary.
-     Hue note: every neutral now sits in the warm 40–80 band so the palette
-     reads as a single tonal family (no more cool royal-blue ink against the
-     warm cream). Accent/secondary keep their saturation to stay legible. */
-  --color-bg: oklch(0.97 0.022 80);
-  --color-fg: oklch(0.25 0.03 50);
-  --color-muted: oklch(0.5 0.04 55);
-  --color-subtle: oklch(0.93 0.04 75);
-  --color-border: oklch(0.85 0.04 70);
-  /* Primary: cinnabar / 朝霖 — red-shifted from the old vibrant orange so it
-     reads as a traditional red-pigment rather than a fluorescent accent. */
-  --color-accent: oklch(0.58 0.19 30);
-  --color-accent-hover: oklch(0.50 0.20 28);
-  /* Secondary: deep tea green / 茶綠 — replaces the cool royal blue. Keeps
-     the leaf-family hue (~145) so it sits alongside the bonsai foliage. */
-  --color-secondary: oklch(0.40 0.10 145);
-  --color-secondary-hover: oklch(0.34 0.11 145);
+  /* One duotone, one theme (there is no dark mode): vivid orange + royal
+     blue — an orange page, white panels, and royal blue as the ink for
+     every line, shadow and letter. The fills below are those two hues and
+     their tints.
+     --color-border is the ink itself — borders here are drawn, not hinted. */
+  --color-bg: oklch(0.74 0.19 52);
+  --color-fg: oklch(0.31 0.19 266);
+  --color-muted: oklch(0.36 0.17 266);
+  --color-border: oklch(0.36 0.21 266);
+  --color-accent: oklch(0.45 0.25 266);
 }
 
-/* Bonsai palette lives outside @theme: most entries are only referenced via
-   inline `var(--bonsai-${name})` in BonsaiScene.astro, which Tailwind v4 can't
-   see — under @theme the unused ones get tree-shaken from :root, leaving the
-   plants to inherit `color` (the fg ink) in light mode. A plain :root rule
-   emits all eight every time. */
+/* Tokens below live outside @theme: they are only read from plain CSS or
+   by the WebGL scene (src/lib/scene3d/colors.ts resolves them by name), so
+   Tailwind would tree-shake them out of :root if they were theme keys. */
 :root {
-  --bonsai-leaf:     oklch(0.42 0.12 145);
-  --bonsai-sage:     oklch(0.70 0.08 135);
-  --bonsai-mustard:  oklch(0.72 0.14 95);
-  --bonsai-terra:    oklch(0.60 0.14 35);
-  --bonsai-rose:     oklch(0.72 0.10 15);
-  --bonsai-lavender: oklch(0.62 0.10 295);
-  --bonsai-teal:     oklch(0.55 0.11 200);
-  --bonsai-clay:     oklch(0.45 0.06 50);
-}
+  /* UI: ink line, panel face, and four fills for tabs, chips and buttons
+     (1 = the theme's main hue, 2 = its partner, 3 and 4 = their tints).
+     Text on a fill always uses --ink-on-pop. */
+  --ink: oklch(0.36 0.21 266);
+  --ink-on-pop: oklch(0.27 0.18 266);
+  --panel: oklch(0.995 0.004 80);
+  --pop-1: oklch(0.78 0.175 56);
+  --pop-2: oklch(0.72 0.15 264);
+  --pop-3: oklch(0.90 0.085 66);
+  --pop-4: oklch(0.89 0.06 264);
+  --headline: var(--panel);
+  --grid-line: oklch(0.36 0.21 266 / 0.16);
 
-.dark {
-  /* Dark mode mirrors the warm-tonal family: backgrounds drop into a deep
-     earth-brown rather than a navy, accents brighten into a softer cinnabar,
-     secondary into a brighter tea green. */
-  --color-bg: oklch(0.18 0.02 50);
-  --color-fg: oklch(0.95 0.025 75);
-  --color-muted: oklch(0.72 0.04 60);
-  --color-subtle: oklch(0.25 0.03 50);
-  --color-border: oklch(0.36 0.04 50);
-  --color-accent: oklch(0.70 0.17 35);
-  --color-accent-hover: oklch(0.78 0.15 38);
-  --color-secondary: oklch(0.72 0.08 145);
-  --color-secondary-hover: oklch(0.80 0.07 145);
-
-  --bonsai-leaf:     oklch(0.55 0.12 145);
-  --bonsai-sage:     oklch(0.78 0.08 135);
-  --bonsai-mustard:  oklch(0.80 0.14 95);
-  --bonsai-terra:    oklch(0.70 0.14 35);
-  --bonsai-rose:     oklch(0.80 0.10 15);
-  --bonsai-lavender: oklch(0.72 0.10 295);
-  --bonsai-teal:     oklch(0.68 0.11 200);
-  --bonsai-clay:     oklch(0.60 0.06 50);
+  /* 3D scene materials. */
+  --ink-3d: oklch(0.30 0.19 266);
+  --marker: var(--ink);
+  --bonsai-pot: oklch(0.985 0.006 80);
+  --bonsai-band: oklch(0.47 0.25 266);
+  --bonsai-cream: oklch(0.985 0.006 80);
+  --bonsai-soil: oklch(0.33 0.12 268);
+  --bonsai-bark: oklch(0.62 0.16 48);
+  --bonsai-leaf: oklch(0.70 0.2 50);
+  --bonsai-sage: oklch(0.86 0.12 66);
+  --bonsai-mustard: oklch(0.995 0.004 80);
 }
 
 html {
+  /* Global grade: lifts contrast across the UI and the WebGL scene alike.
+     On the root element a filter does not re-anchor fixed descendants. */
+  filter: contrast(1.06);
   scroll-behavior: smooth;
   background-color: var(--color-bg);
   color: var(--color-fg);
@@ -82,6 +67,9 @@ html {
 
 body {
   font-family: var(--font-sans);
+  /* Medium, not regular: body text has to hold its own next to 3px ink
+     lines. Emphasis jumps straight to 700 (the weights the fonts ship). */
+  font-weight: 500;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
@@ -95,170 +83,110 @@ a {
   text-decoration: none;
 }
 
-/* ---------- Animations ---------- */
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hero-stagger > * {
-  animation: fade-up 0.8s cubic-bezier(0.21, 0.61, 0.35, 1) both;
-}
-.hero-stagger > *:nth-child(1) { animation-delay: 0ms; }
-.hero-stagger > *:nth-child(2) { animation-delay: 90ms; }
-.hero-stagger > *:nth-child(3) { animation-delay: 180ms; }
-.hero-stagger > *:nth-child(4) { animation-delay: 270ms; }
-
-/* Hero scene entrance: drop the bonsai assembly bottom-up
-   (盆 → 土 → 樹), then the bag — establishing a visual narrative where
-   the bag arrives last ("start here"). Uses the standalone `translate`
-   property (not the transform function) so it composes with the existing
-   3D tilt transforms on the bonsai layers and the GSAP-driven
-   auto-rotation on .bonsai-stage. The `backwards` fill keeps elements
-   off-screen during animation-delay.
-
-   Timings live in :root so SoilBag's halo entrance can anchor to the
-   bag's drop end without duplicating the number across files. */
+/* ---------- Game UI surface system ----------
+   Thick-outline cartoon style, matching the ink outlines on the 3D models:
+   every surface is a flat fill, a 3px ink border and a hard ink "drop"
+   underneath (no blur anywhere). Buttons sink into their drop on press. */
 :root {
-  --hero-drop-duration: 720ms;
-  --hero-drop-back-delay: 240ms;   /* 盆 — pot */
-  --hero-drop-soil-delay: 440ms;   /* 土 — soil rim */
-  --hero-drop-stage-delay: 640ms;  /* 樹 — tree + orbiters */
-  --hero-drop-bag-delay: 900ms;    /* 袋 — fertilizer bag */
-  --hero-drop-bag-end: calc(
-    var(--hero-drop-bag-delay) + var(--hero-drop-duration)
-  );
-}
-@keyframes hero-drop-in {
-  0%   { translate: 0 -240px; opacity: 0; }
-  55%  { translate: 0 14px;   opacity: 1; }
-  78%  { translate: 0 -6px; }
-  100% { translate: 0 0;      opacity: 1; }
-}
-.bonsai-stage,
-.bonsai-back-context,
-.bonsai-pot-rim,
-.bonsai-soil-flat,
-.soil-bag-host {
-  animation: hero-drop-in var(--hero-drop-duration)
-    cubic-bezier(0.34, 1.25, 0.64, 1) backwards;
-}
-/* Pot body and rim share the 盆 timing — the rim is the pot's lip,
-   conceptually part of the container. */
-.bonsai-back-context  { animation-delay: var(--hero-drop-back-delay); }
-.bonsai-pot-rim       { animation-delay: var(--hero-drop-back-delay); }
-.bonsai-soil-flat     { animation-delay: var(--hero-drop-soil-delay); }
-.bonsai-stage         { animation-delay: var(--hero-drop-stage-delay); }
-.soil-bag-host        { animation-delay: var(--hero-drop-bag-delay); }
-
-/* Returning visitors (skills already poured) skip the entrance — the
-   scene is already populated, replaying would feel sluggish. */
-:root[data-skills-poured]
-  :is(
-    .bonsai-stage,
-    .bonsai-back-context,
-    .bonsai-pot-rim,
-    .bonsai-soil-flat,
-    .soil-bag-host
-  ) {
-  animation: none;
+  --line: 3px;
+  --drop: 6px;
+  /* Sticky header height + its top offset; the hero fills the rest. */
+  --header-space: 4.75rem;
 }
 
-/* Scroll-reveal: opt-in via class, set to revealed via IntersectionObserver */
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 0.7s ease-out,
-    transform 0.7s cubic-bezier(0.21, 0.61, 0.35, 1);
-  will-change: opacity, transform;
+.slab {
+  background: var(--panel);
+  border: var(--line) solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 var(--drop) 0 var(--ink);
 }
-.reveal[data-revealed] {
-  opacity: 1;
-  transform: none;
-  will-change: auto;
-}
-.reveal-delay {
-  transition-delay: 80ms;
-}
-
-/* Display headings — pair the warm-tonal palette with a characterful serif */
-.font-display {
-  font-family: var(--font-serif);
-  font-optical-sizing: auto;
-  font-variation-settings: "SOFT" 50, "WONK" 0;
-  letter-spacing: -0.02em;
-}
-
-/* Floating decoration helpers — keep behind text, never block pointers */
-.deco {
-  position: absolute;
-  pointer-events: none;
-  user-select: none;
-  z-index: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes float-y {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-  @keyframes float-xy {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    25% { transform: translate(6px, -6px) rotate(4deg); }
-    50% { transform: translate(0, -12px) rotate(0deg); }
-    75% { transform: translate(-6px, -6px) rotate(-4deg); }
-  }
-  @keyframes spin-slow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  @keyframes pulse-soft {
-    0%, 100% { transform: scale(1); opacity: 0.85; }
-    50% { transform: scale(1.18); opacity: 1; }
-  }
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(-6deg); }
-    50% { transform: rotate(6deg); }
-  }
-  .deco-float { animation: float-y 6s ease-in-out infinite; }
-  .deco-float-slow { animation: float-y 9s ease-in-out infinite; }
-  .deco-drift { animation: float-xy 11s ease-in-out infinite; }
-  .deco-spin { animation: spin-slow 22s linear infinite; }
-  .deco-spin-fast { animation: spin-slow 12s linear infinite; }
-  .deco-pulse { animation: pulse-soft 3.5s ease-in-out infinite; }
-  .deco-wiggle { animation: wiggle 5s ease-in-out infinite; }
-}
-
-/* Hand-drawn underline under section titles */
-.title-underline {
-  position: relative;
+/* Label tab: a little coloured tag, like a category badge in a menu. */
+.slab-label {
   display: inline-block;
+  padding-inline: 10px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-on-pop);
+  background: var(--tab, var(--pop-1));
+  border: 2px solid var(--ink);
+  border-radius: 999px;
 }
-.title-underline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.35em;
-  height: 0.45em;
-  /* SVG is shape-only (stroke is solid black) and used as a mask, so
-     `background-color: var(--color-accent)` is what actually paints — both
-     light and dark accents now follow the CSS variable automatically. */
-  background-color: var(--color-accent);
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='M2 8 Q 20 2 38 8 T 74 8 T 118 8' stroke='black' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>");
-          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'><path d='M2 8 Q 20 2 38 8 T 74 8 T 118 8' stroke='black' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>");
-  -webkit-mask-repeat: no-repeat;
-          mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-          mask-size: 100% 100%;
-  pointer-events: none;
+
+/* Pill labels centre on the capital letters, not the line box: where the
+   browser can trim the text box to cap-height/baseline the padding is
+   exact; elsewhere the fallback padding is biased by eye. */
+.pill-text {
+  line-height: 1.2;
+  padding-block: 4px 3px;
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .pill-text {
+    text-box: trim-both cap alphabetic;
+    padding-block: 6px;
+  }
+}
+
+/* Chunky button: sits on its drop, hops on hover, squashes on press. */
+.key-link,
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-on-pop);
+  background: var(--tab, var(--pop-1));
+  border: var(--line) solid var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    filter 120ms ease;
+}
+.key-link {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  border-radius: 16px;
+}
+.hud-btn {
+  height: 2.25rem;
+  min-width: 2.25rem;
+  padding: 0 0.6rem;
+  font-size: 0.8rem;
+  border-width: 2.5px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--ink);
+  cursor: pointer;
+}
+.key-link:hover,
+.hud-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--ink);
+  filter: brightness(1.05);
+}
+.hud-btn:hover {
+  box-shadow: 0 5px 0 var(--ink);
+}
+.key-link:active,
+.hud-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.key-link:focus-visible,
+.hud-btn:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Display headings — a rounded, chunky face to go with the cartoon line. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* View Transitions: smoother default name animation for body */
@@ -278,9 +206,5 @@ a {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
   }
 }

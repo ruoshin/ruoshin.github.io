@@ -2,81 +2,59 @@
 import BonsaiScene from "./bonsai/BonsaiScene.astro";
 import ExperiencePopup from "./ExperiencePopup.astro";
 import Icon from "./Icon.astro";
-import SoilBag from "./SoilBag.astro";
 import { profile } from "@/data/profile";
-import { skillGroups } from "@/data/skills";
+import { skillCount, skillGroups } from "@/data/skills";
 import { aboutFacetsByLocale, getLocale, ui } from "@/lib/i18n";
 
 const locale = getLocale(Astro.currentLocale);
 const aboutFacets = aboutFacetsByLocale[locale];
 ---
 
-<section
-  id="top"
-  class="bonsai-hero relative min-h-[100svh] overflow-hidden px-6 pt-12 md:pt-14 pb-6 md:pb-8 grid grid-rows-[auto_1fr_auto] gap-3 md:gap-4"
->
-  <!-- HEADER: eyebrow + name + tagline. Compact so the visual row gets the
-       lion's share of vertical space. -->
-  <header class="relative z-10 w-full max-w-5xl mx-auto">
-    <p
-      class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[var(--color-accent)]"
-    >
-      {profile.title[locale]}
-    </p>
-    <h1
-      class="font-display mt-2 text-2xl md:text-4xl lg:text-5xl font-semibold leading-[1.05]"
-    >
-      <span class="title-underline">{ui.heroHeadline[locale]}</span><span
-        class="inline-block text-[var(--color-accent)]">.</span
-      >
-    </h1>
-    <p
-      class="mt-8 max-w-2xl text-sm md:text-base text-[var(--color-fg)]/70 leading-relaxed"
-    >
-      {profile.tagline[locale]}
-    </p>
-  </header>
+<!-- One 3D stage laid out like a game screen: the WebGL garden in the
+     middle, HUD panels around it (title + dialogue box, perk cards, an
+     inventory window for skills). Mobile stacks them. -->
+<section id="top" class="hero3d" data-hero3d>
+  <div class="hero3d-glow" aria-hidden="true"></div>
 
-  <!-- MIDDLE: bonsai scene centered. The bag lives in the footer beside
-       the skills grid so the "pour" interaction is visually anchored to
-       its target. -->
-  <div
-    class="relative z-10 flex justify-center items-center w-full max-w-5xl mx-auto"
-  >
-    <BonsaiScene />
-  </div>
+  <div class="hero3d-grid">
+    <header class="hero3d-title">
+      <p class="hero3d-eyebrow pill-text">{profile.title[locale]}</p>
+      <h1 class="hero3d-headline font-display">
+        {ui.heroHeadline[locale]}<span class="hero3d-dot">.</span>
+      </h1>
+      <p class="hero3d-tagline slab">{profile.tagline[locale]}</p>
+    </header>
 
-  <!-- FOOTER: skills category grid (chips fly here from the bag) + about
-       facets + contact links. -->
-  <footer class="relative z-10 w-full max-w-5xl mx-auto space-y-3 md:space-y-4">
-    <!-- Bag + skills row. Bag sits beside the skills grid so the pour
-         interaction reads as "into the skills area" instead of "onto the
-         bonsai". Mobile stacks (bag on top to preserve the pour-down
-         intuition); desktop puts bag on the right (tilting left → spout
-         points at the skills column). -->
-    <div class="bag-skills">
-      <div class="bag-slot">
-        <SoilBag />
+    <BonsaiScene class="hero3d-scene" />
+
+    <!-- Skills: chips are pre-rendered in their slots but hidden; the
+         garden script (src/lib/scene3d/garden.ts) reveals them one by one
+         as the bag is poured. -->
+    <section
+      class="hero3d-skills slab"
+      data-skills-panel
+      data-progress="none"
+      aria-labelledby="skills-heading"
+    >
+      <div class="skills-head">
+        <h2 id="skills-heading" class="skills-title font-display">
+          {ui.skillsLabel[locale]}
+        </h2>
+        <div class="skills-xp" aria-hidden="true">
+          <span class="skills-xp-fill"></span>
+        </div>
+        <p class="skills-count" aria-hidden="true">
+          <span data-skills-count>0</span>/{skillCount}
+        </p>
       </div>
-      <!-- Skills category grid. Chips are pre-rendered at their final grid
-           slots but invisible (opacity:0). When the bag emits a chip the
-           physics script in SoilBag.astro sets `data-state="emitted"` and
-           starts driving its transform; once it lands the transform tweens
-           back to (0,0) which is its grid spot. -->
-      <div class="skills-grid" data-skills-grid>
+      <div class="skills-grid">
         {
-          skillGroups.map((group, gIdx) => (
-            <div class="skills-row" data-group-index={gIdx}>
+          skillGroups.map((group) => (
+            <div class="skills-row">
               <h3 class="skills-row-title">{group.title}</h3>
               <ul class="skills-row-items">
-                {group.items.map((item, iIdx) => (
-                  <li
-                    class="skills-chip"
-                    data-skill-chip
-                    data-skill-group={gIdx}
-                    data-skill-index={iIdx}
-                    data-state="hidden"
-                  >
+                {group.items.map((item) => (
+                  <li class="skills-chip pill-text" data-skill-chip data-state="hidden">
                     {item}
                   </li>
                 ))}
@@ -85,121 +63,203 @@ const aboutFacets = aboutFacetsByLocale[locale];
           ))
         }
       </div>
-    </div>
+    </section>
 
-    <!-- About facets — compact inline cards. -->
-    <div class="grid sm:grid-cols-3 gap-2 md:gap-3">
+    <div class="hero3d-facets">
       {
         aboutFacets.map((facet) => (
-          <div class="p-2.5 md:p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-subtle)]/50">
-            <h3 class="font-mono text-[10px] uppercase tracking-widest text-[var(--color-accent)]">
-              {facet.title}
-            </h3>
-            <p class="mt-1 text-xs md:text-[13px] leading-snug text-[var(--color-fg)]/80">
-              {facet.body}
-            </p>
-          </div>
+          <article class="slab facet">
+            <h3 class="slab-label pill-text">{facet.title}</h3>
+            <p class="facet-body">{facet.body}</p>
+          </article>
         ))
       }
     </div>
 
-    <!-- Contact — directly exposed, no popup. Email + GitHub inline. -->
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-      <a
-        href={`mailto:${profile.email}`}
-        class="inline-flex items-center gap-1.5 text-[var(--color-fg)]/85 hover:text-[var(--color-accent)] transition-colors"
-      >
+    <div class="hero3d-contact">
+      <a href={`mailto:${profile.email}`} class="key-link">
         <Icon name="mail" />
         {profile.email}
       </a>
-      <span class="text-[var(--color-muted)]" aria-hidden="true">·</span>
       <a
         href={profile.links.github}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 text-[var(--color-fg)]/85 hover:text-[var(--color-secondary)] transition-colors"
+        class="key-link"
       >
         <Icon name="github" />
         {ui.contactGithub[locale]}
       </a>
     </div>
-  </footer>
+  </div>
 </section>
 
 <ExperiencePopup />
 
+<noscript>
+  <style>
+    .skills-chip { opacity: 1 !important; }
+  </style>
+</noscript>
+
 <style>
-  /* Bag-and-skills row. Mobile: stacked, bag on top. Desktop: 2 cols
-     (skills left, bag right) so the bag's leftward tilt aims its spout
-     into the skills column. */
-  .bag-skills {
-    --bag-desktop-width: 150px;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    align-items: start;
+  .hero3d {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem 1.5rem 2rem;
+    /* Pointer-driven tilt, written by the script below (unitless, -1..1). */
+    --px: 0;
+    --py: 0;
   }
-  .bag-slot {
-    width: 100%;
-    max-width: 180px;
+
+  /* Backdrop: graph-paper grid across the whole stage. */
+  .hero3d-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--grid-line) 2px, transparent 2px) 50% 0 / 40px 40px,
+      linear-gradient(90deg, var(--grid-line) 2px, transparent 2px) 50% 0 / 40px 40px;
+  }
+
+  .hero3d-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+    max-width: 40rem;
     margin: 0 auto;
   }
-  @media (max-width: 767px) {
-    .bag-slot {
-      display: none;
-    }
-    /* Specificity boost over the later `.skills-chip { opacity: 0 }`. */
-    .skills-chip[data-state="hidden"] {
-      opacity: 1;
-    }
-  }
-  @media (min-width: 768px) {
-    .bag-skills {
-      grid-template-columns: 1fr var(--bag-desktop-width);
-      gap: 1.5rem;
-    }
-    .bag-slot {
-      order: 2;
-      width: var(--bag-desktop-width);
-      max-width: none;
-      margin: 0;
-    }
-    .bag-skills > .skills-grid {
-      order: 1;
-    }
+  /* Panels sit above the canvas; only their real content takes pointer
+     input, so the gaps between them still reach the 3D scene. */
+  .hero3d-title,
+  .hero3d-skills,
+  .hero3d-facets,
+  .hero3d-contact {
+    position: relative;
+    z-index: 1;
   }
 
-  /* Skills category grid — 2 columns on md+, 1 column on mobile. Each row
-     pairs a category title with its chips. Chips reserve layout space at
-     all times (display:inline-flex) but stay invisible until the bag's
-     physics script marks them emitted/settled. */
+  /* ---------- Title: class badge, logo lettering, dialogue box ---------- */
+  .hero3d-eyebrow {
+    display: inline-block;
+    padding-inline: 0.8rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-on-pop);
+    background: var(--pop-3);
+    border: var(--line) solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--ink);
+    rotate: -2deg;
+  }
+  /* Game-logo lettering: coral fill, fat ink outline (stroke painted
+     under the fill so the letterforms stay full weight), hard ink drop. */
+  .hero3d-headline {
+    margin-top: 1rem;
+    font-size: clamp(2.9rem, 12.5vw, 4.5rem);
+    line-height: 0.98;
+    color: var(--headline);
+    -webkit-text-stroke: 9px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 7px 0 var(--ink);
+  }
+  .hero3d-dot {
+    color: var(--pop-2);
+  }
+  .hero3d-tagline {
+    position: relative;
+    margin-top: 1.6rem;
+    max-width: 24rem;
+    padding: 0.75rem 1rem 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+  /* Speech-bubble tail pointing up at the name. */
+  .hero3d-tagline::before {
+    content: "";
+    position: absolute;
+    left: 2rem;
+    top: -11px;
+    width: 18px;
+    height: 18px;
+    background: var(--panel);
+    border-left: var(--line) solid var(--ink);
+    border-top: var(--line) solid var(--ink);
+    rotate: 45deg;
+    border-top-left-radius: 4px;
+  }
+
+  /* ---------- Skills: an inventory window ---------- */
+  .hero3d-skills {
+    overflow: visible;
+    --progress: 0;
+  }
+  .skills-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.9rem 0.55rem;
+    background: var(--pop-1);
+    border-bottom: var(--line) solid var(--ink);
+    border-radius: 17px 17px 0 0;
+    color: var(--ink-on-pop);
+  }
+  .skills-title {
+    font-size: 1.05rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  /* XP bar: fills as the bag is poured. */
+  .skills-xp {
+    flex: 1;
+    height: 14px;
+    background: var(--panel);
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .skills-xp-fill {
+    display: block;
+    height: 100%;
+    width: calc(var(--progress) * 100%);
+    background: var(--pop-2);
+    border-right: 2.5px solid var(--ink);
+    border-radius: 999px;
+    transition: width 220ms ease-out;
+  }
+  .hero3d-skills[data-progress="none"] .skills-xp-fill {
+    border-right-width: 0;
+  }
+  :global(:root[data-skills-poured]) .skills-xp-fill {
+    width: 100%;
+  }
+  .skills-count {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
   .skills-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.25rem 1.5rem;
-  }
-  @media (min-width: 768px) {
-    .skills-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .skills-row {
-    display: grid;
-    grid-template-columns: 110px 1fr;
     gap: 0.5rem;
-    align-items: baseline;
-    min-height: 22px;
+    padding: 0.8rem 0.9rem 1rem;
   }
   .skills-row-title {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: var(--color-muted);
-    text-align: right;
     line-height: 1.4;
-    margin: 0;
     transition: color 220ms ease;
   }
   .skills-row[data-active] .skills-row-title {
@@ -208,62 +268,199 @@ const aboutFacets = aboutFacetsByLocale[locale];
   .skills-row-items {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    align-items: center;
+    gap: 7px 5px;
+    margin-top: 5px;
+    min-height: 27px;
   }
 
-  /* A chip is always in its grid slot; the physics layer overrides its
-     visual position via inline transform during flight. */
+  /* A chip always occupies its slot; it is only invisible until poured.
+     Each one is an item token: ink outline, hard drop, a colour per row. */
   .skills-chip {
-    display: inline-block;
-    padding: 2px 8px;
-    font-size: 11px;
-    line-height: 1.35;
-    background: var(--color-subtle);
-    color: var(--color-fg);
-    border: 1px solid var(--color-border);
-    border-radius: 9999px;
+    padding-inline: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
     white-space: nowrap;
+    color: var(--ink-on-pop);
+    background: var(--chip, var(--pop-1));
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 3px 0 var(--ink);
     opacity: 0;
-    /* will-change to hint the compositor; cleared after settle. */
-    will-change: transform, opacity;
-    /* Subtle landing pop driven by data-state changes. Flying skips the
-       transition; settling uses bouncy ease so the chip lands with a tiny
-       overshoot. */
-    transition:
-      opacity 220ms ease-out,
-      transform 0ms;
   }
-  .skills-chip[data-state="emitted"] {
+    .skills-row:nth-child(4n + 4) { --chip: var(--pop-2); }
+  .skills-row:nth-child(4n + 2) { --chip: var(--pop-4); }
+  .skills-row:nth-child(4n + 3) { --chip: var(--pop-3); }
+  .skills-chip[data-state="settled"],
+  :global(:root[data-skills-poured]) .skills-chip {
     opacity: 1;
-    transition:
-      opacity 180ms ease-out,
-      transform 0ms;
-  }
-  .skills-chip[data-state="settling"] {
-    opacity: 1;
-    transition:
-      opacity 180ms ease-out,
-      transform 520ms cubic-bezier(0.34, 1.4, 0.5, 1);
-  }
-  .skills-chip[data-state="settled"] {
-    opacity: 1;
-    transition: opacity 180ms ease-out;
-    will-change: auto;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    /* Reduced-motion path: chips appear at their grid spots without flight
-       or transitions. The bag emission script also short-circuits its
-       physics loop under this flag. */
-    .skills-chip,
-    .skills-chip[data-state="emitted"],
-    .skills-chip[data-state="settling"],
-    .skills-chip[data-state="settled"] {
-      transition: none;
+  /* ---------- Facets: perk cards ---------- */
+  .hero3d-facets {
+    display: grid;
+    gap: 1rem;
+  }
+  .facet {
+    padding: 0.65rem 0.9rem 0.8rem;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .facet:nth-child(2) { --tab: var(--pop-2); }
+  .facet:nth-child(3) { --tab: var(--pop-3); }
+  .facet:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 var(--ink);
+  }
+  .facet-body {
+    margin-top: 0.4rem;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.55;
+  }
+
+  /* ---------- Contact: menu buttons ---------- */
+  .hero3d-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .hero3d-contact :global(.key-link:first-child) {
+    --tab: var(--pop-2);
+  }
+  .hero3d-contact :global(.key-link:last-child) {
+    --tab: var(--panel);
+    color: var(--color-fg);
+  }
+
+  /* ---------- Desktop: HUD panels either side of the garden ---------- */
+  @media (min-width: 1024px) {
+    .hero3d {
+      padding: 0;
+      display: grid;
+      min-height: calc(100svh - var(--header-space));
+    }
+    /* The grid is the 3D room: its perspective is the shared vanishing
+       point for every tilted panel, and (being a containing block) it is
+       what the garden's full-bleed canvas stretches across. */
+    .hero3d-grid {
+      width: 100%;
+      max-width: 104rem;
+      padding: 1.5rem 2rem 2rem;
+      perspective: 1700px;
+      perspective-origin: 50% 42%;
+      grid-template-columns: 16rem minmax(0, 1fr) 17.5rem;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title   scene skills"
+        "facets  scene skills"
+        "contact scene skills";
+      column-gap: 1.5rem;
+      row-gap: 1.2rem;
+    }
+    .hero3d-title { grid-area: title; }
+    .hero3d-facets { grid-area: facets; align-self: end; }
+    .hero3d-contact { grid-area: contact; }
+    .hero3d-skills { grid-area: skills; align-self: center; }
+    :global(.hero3d-scene) { grid-area: scene; }
+
+    /* Left panels swing in from the left wall, the skills window from the
+       right — both lean toward the garden and follow the pointer a little. */
+    .hero3d-title,
+    .hero3d-facets,
+    .hero3d-contact {
+      transform-origin: 0% 50%;
+      transform: rotateY(calc(5deg + var(--px) * 2deg)) rotateX(calc(var(--py) * -2deg));
+    }
+    .hero3d-skills {
+      transform-origin: 100% 50%;
+      transform: rotateY(calc(-4deg + var(--px) * 2deg)) rotateX(calc(var(--py) * -2deg));
+    }
+    .hero3d-title,
+    .hero3d-facets,
+    .hero3d-contact {
+      pointer-events: none;
+    }
+    .hero3d-title > *,
+    .hero3d-facets > *,
+    .hero3d-contact > * {
+      pointer-events: auto;
+    }
+
+    .hero3d-headline {
+      font-size: clamp(3rem, 4.6vw, 4.6rem);
+    }
+  }
+  /* Wider screens can afford wider panels without starving the garden. */
+  @media (min-width: 1280px) {
+    .hero3d-grid {
+      grid-template-columns: 19rem minmax(0, 1fr) 21rem;
+    }
+  }
+  @media (min-width: 1600px) {
+    .hero3d-grid {
+      grid-template-columns: 22rem minmax(0, 1fr) 23rem;
+    }
+  }
+  @media (min-width: 1024px) and (max-height: 760px) {
+    .hero3d-headline { font-size: 2.8rem; }
+    .hero3d-tagline { margin-top: 1.2rem; font-size: 0.875rem; }
+    .facet-body { font-size: 12px; line-height: 1.45; }
+    .skills-grid { gap: 0.35rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero3d-title,
+    .hero3d-skills,
+    .hero3d-facets,
+    .hero3d-contact {
+      animation: hero3d-in 700ms cubic-bezier(0.34, 1.4, 0.5, 1) backwards;
+    }
+    .hero3d-skills { animation-delay: 120ms; }
+    .hero3d-facets { animation-delay: 200ms; }
+    .hero3d-contact { animation-delay: 280ms; }
+    @keyframes hero3d-in {
+      from {
+        opacity: 0;
+        translate: 0 30px;
+        scale: 0.94;
+      }
     }
   }
 </style>
 
+<script>
+  // Feed the pointer position to the tilted panels as --px / --py so the
+  // HTML slabs lean in step with the WebGL camera's parallax.
+  let controller: AbortController | null = null;
+
+  function setup() {
+    controller?.abort();
+    const hero = document.querySelector<HTMLElement>("[data-hero3d]");
+    if (!hero) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    controller = new AbortController();
+    let raf = 0;
+    let x = 0;
+    let y = 0;
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType === "touch") return;
+        x = (e.clientX / window.innerWidth) * 2 - 1;
+        y = (e.clientY / window.innerHeight) * 2 - 1;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          hero.style.setProperty("--px", x.toFixed(3));
+          hero.style.setProperty("--py", y.toFixed(3));
+        });
+      },
+      { signal: controller.signal, passive: true },
+    );
+  }
+
+  document.addEventListener("astro:page-load", setup);
+  document.addEventListener("astro:before-swap", () => controller?.abort());
+</script>
